@@ -466,6 +466,7 @@
       <a class="p-pill" href="class8/index.html">🏆 Class 8</a>
       <a class="p-pill ${opts.active === "9" ? "primary" : ""}" href="class9.html">⚔️ C9 Arena</a>
       <a class="p-pill ${opts.active === "9q" ? "primary" : ""}" href="class9_quest.html">🎮 C9 Concept Quest</a>
+      <a class="p-pill ${opts.active === "9l" ? "primary" : ""}" href="class9_live.html">🎪 C9 Live Games</a>
       <button class="p-pill warm" id="p-pick-btn">🎲 Pick Student</button>
       <button class="p-pill" id="p-sound-btn">${state.sound ? "🔊 Sound" : "🔇 Muted"}</button>
       <button class="p-pill" id="p-theme-btn">🌓 Auto</button>

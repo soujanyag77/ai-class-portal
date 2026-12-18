@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Class 9 NCERT AI · Live Classroom Games Arcade</title>
+<link rel="stylesheet" href="portal.css">
+<style>
+body { font-size: 18px; }
+.arcade-wrap { max-width: 1160px; margin: 0 auto; padding: 14px 16px 44px; }
+
+/* Game-Show Header & Dual Team Strip */
+.show-hdr {
+  background: linear-gradient(135deg, #0ea5e9 0%, #7c3aed 52%, #f97316 100%);
+  color: #fff;
+  border-radius: 26px;
+  border: 4px solid #fff;
+  padding: 18px 22px;
+  box-shadow: 0 14px 30px rgba(14, 116, 144, 0.22);
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 14px;
+  align-items: center;
+}
+@media (max-width: 860px) { .show-hdr { grid-template-columns: 1fr; } }
+.show-hdr h1 { margin: 0 0 6px; font-size: 1.75rem; line-height: 1.15; }
+.show-hdr p { margin: 0; font-size: 0.98rem; opacity: 0.95; font-weight: 700; }
+
+.duel-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.team-pill {
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  border-radius: 18px;
+  padding: 10px 12px;
+  border: 3px solid transparent;
+  cursor: pointer;
+  transition: transform 0.14s, border-color 0.15s;
+}
+.team-pill.t0.on { border-color: #0284c7; box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.45); transform: scale(1.03); }
+.team-pill.t1.on { border-color: #ea580c; box-shadow: 0 0 0 4px rgba(251, 146, 60, 0.45); transform: scale(1.03); }
+.team-pill input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.96rem;
+  color: inherit;
+}
+.team-pill.t0 input { color: #0369a1; }
+.team-pill.t1 input { color: #c2410c; }
+.team-pts { font-size: 2rem; font-weight: 900; line-height: 1.05; }
+.team-tag { font-size: 0.74rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+
+/* Live Turn & Points Strip */
+.turn-strip {
+  margin-top: 12px;
+  border-radius: 18px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: 800;
+  border: 3px solid;
+  box-shadow: var(--shadow);
+}
+.turn-strip.t0 { background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; }
+.turn-strip.t1 { background: #ffedd5; border-color: #ea580c; color: #7c2d12; }
+.award-chip {
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 900;
+  background: #16a34a;
+  color: #fff;
+  animation: popIn 0.25s ease-out;
+}
+.award-chip.miss { background: #fef3c7; color: #92400e; border: 2px solid #f59e0b; }
+
+/* Arcade Bento Hub Grid */
+.cab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 16px;
+  margin-top: 14px;
+}
+.cabinet {
+  background: #fff;
+  border: 3px solid var(--line);
+  border-bottom: 7px solid #94a3b8;
+  border-radius: 24px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.14s, box-shadow 0.15s;
+  box-shadow: var(--shadow);
+}
+.cabinet:hover { transform: translateY(-4px); }
+.cabinet:active { transform: translateY(2px); }
+.cab-u1 { border-top: 8px solid #0ea5e9; border-bottom-color: #0284c7; }
+.cab-u2 { border-top: 8px solid #10b981; border-bottom-color: #059669; }
+.cab-u3 { border-top: 8px solid #8b5cf6; border-bottom-color: #6d28d9; }
+.cab-u4 { border-top: 8px solid #f97316; border-bottom-color: #ea580c; }
+.cab-hot { border-top: 8px solid #e11d48; border-bottom-color: #be123c; }
+.cab-mem { border-top: 8px solid #eab308; border-bottom-color: #ca8a04; }
+
+.cab-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cab-ico { font-size: 2.5rem; }
+.live-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 900;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+.unit-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  background: #eef2ff;
+  color: #4338ca;
+  width: fit-content;
+}
+.cabinet h2 { margin: 0; font-size: 1.24rem; color: #0f172a; }
+.cabinet p { margin: 0; font-size: 0.94rem; color: #475569; font-weight: 600; line-height: 1.4; }
+.cab-go {
+  margin-top: auto;
+  text-align: center;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-weight: 900;
+  background: #f1f5f9;
+  color: #0f172a;
+  border: 2px solid #cbd5e1;
+}
+
+/* Active Game Stage */
+.stage-card {
+  margin-top: 14px;
+  background: #fff;
+  border: 3px solid #bae6fd;
+  border-radius: 26px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  min-height: 430px;
+}
+.stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px dashed #e2e8f0;
+}
+.g-btn {
+  font: inherit;
+  font-weight: 900;
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 18px;
+  cursor: pointer;
+  background: #0284c7;
+  color: #fff;
+  box-shadow: 0 4px 0 #0369a1;
+  transition: transform 0.1s;
+}
+.g-btn:active:not(:disabled) { transform: translateY(2px); }
+.g-btn:disabled { opacity: 0.48; cursor: default; }
+.g-btn.orange { background: #f97316; box-shadow: 0 4px 0 #c2410c; }
+.g-btn.green { background: #16a34a; box-shadow: 0 4px 0 #15803d; }
+.g-btn.violet { background: #7c3aed; box-shadow: 0 4px 0 #5b21b6; }
+.g-btn.rose { background: #e11d48; box-shadow: 0 4px 0 #be123c; }
+.g-btn.slate { background: #f1f5f9; color: #0f172a; border: 2px solid #cbd5e1; box-shadow: 0 3px 0 #cbd5e1; }
+
+.mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.mode-tab {
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-weight: 900;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.mode-tab.on { background: #6c4cf1; color: #fff; border-color: #5b21b6; }
+
+/* Interactive Elements */
+.rps-arena {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  align-items: center;
+  max-width: 760px;
+  margin: 12px auto;
+}
+@media (max-width: 700px) { .rps-arena { grid-template-columns: 1fr; } }
+.rps-box {
+  background: #f8fafc;
+  border: 3px solid #cbd5e1;
+  border-radius: 22px;
+  padding: 16px;
+  text-align: center;
+}
+.rps-big { font-size: 4rem; line-height: 1.1; }
+.rps-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
+.rps-pick {
+  font-size: 1.25rem;
+  font-weight: 900;
+  padding: 14px 22px;
+  border-radius: 18px;
+  border: 3px solid #bae6fd;
+  border-bottom: 6px solid #0284c7;
+  background: #f0f9ff;
+  color: #0c4a6e;
+  cursor: pointer;
+}
+.rps-pick:active { transform: translateY(2px); }
+
+/* Dice & Story Cards */
+.dice-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 12px 0; }
+.die-card {
+  background: linear-gradient(145deg, #fffbeb, #fef3c7);
+  border: 3px solid #fbbf24;
+  border-radius: 20px;
+  padding: 16px;
+  text-align: center;
+}
+.die-card small { display: block; font-weight: 900; color: #b45309; text-transform: uppercase; }
+.die-card b { display: block; font-size: 1.18rem; margin-top: 6px; color: #0f172a; }
+
+/* Stand-up / Hands-up Physical Action Card */
+.move-card {
+  background: linear-gradient(135deg, #ecfdf5, #e0f2fe);
+  border: 4px solid #34d399;
+  border-radius: 24px;
+  padding: 20px;
+  text-align: center;
+  max-width: 820px;
+  margin: 10px auto;
+}
+.action-legend {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.leg-pill {
+  padding: 12px;
+  border-radius: 16px;
+  border: 3px solid #cbd5e1;
+  border-bottom: 5px solid #94a3b8;
+  background: #fff;
+  font-weight: 900;
+  font-size: 1rem;
+  cursor: pointer;
+  color: #0f172a;
+}
+.leg-pill.good { background: #16a34a; color: #fff; border-color: #15803d; }
+.leg-pill.bad { background: #fee2e2; color: #991b1b; border-color: #fca5a5; text-decoration: line-through; opacity: 0.65; }
+
+/* Probability Wheel */
+.wheel-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  align-items: center;
+}
+@media (max-width: 820px) { .wheel-layout { grid-template-columns: 1fr; } }
+.wheel-wrap { position: relative; width: 290px; height: 290px; margin: 0 auto; }
+.wheel-ptr {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2rem;
+  z-index: 5;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
+}
+svg#prob-svg {
+  width: 290px;
+  height: 290px;
+  transition: transform 2.4s cubic-bezier(0.15, 0.85, 0.25, 1);
+  border-radius: 50%;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+}
+
+/* Outlier Earthquake Bars */
+.eq-bars {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 12px;
+  height: 175px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-radius: 18px;
+  max-width: 620px;
+  margin: 10px auto;
+}
+.eq-col { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 68px; }
+.eq-fill {
+  width: 42px;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #8b5cf6, #0ea5e9);
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.85rem;
+  display: flex;
+  justify-content: center;
+  padding-top: 4px;
+  transition: height 0.22s;
+}
+.eq-fill.out { background: linear-gradient(180deg, #f97316, #e11d48); }
+
+/* Hot Potato Bomb */
+.bomb-box {
+  background: linear-gradient(135deg, #fff1f2, #fef3c7);
+  border: 4px solid #fb7185;
+  border-radius: 26px;
+  padding: 18px;
+  text-align: center;
+  max-width: 820px;
+  margin: 0 auto;
+}
+.bomb-ico { font-size: 4.2rem; display: inline-block; }
+.bomb-ico.tick { animation: wiggle 0.28s infinite; }
+@keyframes wiggle { 25% { transform: rotate(-10deg) scale(1.06); } 75% { transform: rotate(10deg) scale(1.06); } }
+.fuse-track {
+  max-width: 520px;
+  height: 16px;
+  margin: 8px auto;
+  background: #fee2e2;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 2px solid #fda4af;
+}
+.fuse-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #f59e0b, #e11d48); transition: width 0.25s linear; }
+
+/* 4x4 Memory Flip Board */
+.mem-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 840px;
+  margin: 12px auto;
+}
+@media (max-width: 640px) { .mem-grid { grid-template-columns: repeat(2, 1fr); } }
+.mem-tile {
+  min-height: 92px;
+  border-radius: 18px;
+  border: 3px solid #cbd5e1;
+  border-bottom: 6px solid #94a3b8;
+  background: linear-gradient(135deg, #eef2ff, #e0f2fe);
+  color: #1e293b;
+  font-weight: 900;
+  font-size: 0.94rem;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.14s, background 0.18s;
+}
+.mem-tile.open { background: #fff; border-color: #6c4cf1; transform: scale(1.02); }
+.mem-tile.matched-0 { background: #e0f2fe; border-color: #0284c7; color: #0c4a6e; cursor: default; }
+.mem-tile.matched-1 { background: #ffedd5; border-color: #ea580c; color: #7c2d12; cursor: default; }
+
+.fb-banner {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  font-weight: 800;
+  text-align: center;
+}
+.fb-banner.ok { background: #dcfce7; border-color: #22c55e; color: #14532d; }
+.fb-banner.bad { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+.fb-banner.warn { background: #fef3c7; border-color: #f59e0b; color: #78350f; }
+
+.q-opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  max-width: 840px;
+  margin: 12px auto;
+}
+.q-opt {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 3px solid #cbd5e1;
+  border-bottom: 5px solid #94a3b8;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.q-opt:hover:not(:disabled) { border-color: #6c4cf1; }
+.q-opt.good { background: #16a34a; color: #fff; border-color: #15803d; }
+.q-opt.bad { background: #fee2e2; color: #991b1b; border-color: #fca5a5; text-decoration: line-through; opacity: 0.6; }
+.q-opt:disabled { cursor: default; }
+
+.prompt-card {
+  background: #0f172a;
+  color: #f8fafc;
+  border-radius: 18px;
+  padding: 14px 18px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.96rem;
+  max-width: 820px;
+  margin: 10px auto;
+}
+.c { text-align: center; }
+.row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+</style>
+</head>
+<body>
+<nav id="portal-nav"></nav>
+
+<div class="arcade-wrap">
+  <header class="show-hdr">
+    <div>
+      <h1>🎪 Class 9 NCERT AI · Live Classroom Arcade</h1>
+      <p>Units 1–4 ONLY: AI Reflection, Project Cycle &amp; Ethics · Data Literacy · Math for AI · Generative AI</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="p-pill warm" onclick="Portal.openPicker('9', setSpotStudent)">🎲 Spin Student Picker</button>
+        <button class="p-pill" onclick="openQuickVote()">🙋 Live Class Vote</button>
+        <button class="p-pill" onclick="resetMatch()">🔄 Reset Scores (0)</button>
+      </div>
+    </div>
+    <div class="duel-boxes" id="duel-boxes"></div>
+  </header>
+
+  <div class="turn-strip t0" id="turn-strip"></div>
+
+  <main id="view-root"></main>
+</div>
+
+<script src="portal.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const sh = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+let spotText = "Tap Spin Student Picker to call a player up!";
+function setSpotStudent(txt) {
+  spotText = txt;
+  renderTurnStrip();
+}
+Portal.mountBar("portal-nav", { active: "9l", cls: "9", onPick: setSpotStudent });
+
+/* ---------- Always Start at 0 Points on Refresh ---------- */
+const teams = [
+  { name: "⚡ Thunder Sparks", score: 0 },
+  { name: "🚀 Rocket Rangers", score: 0 }
+];
+let activeTeam = 0;
+let lastAward = null;
+let curGame = null;
+let activeTimer = null;
+
+function clearTimers() {
+  if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+}
+
+function renderTeams() {
+  $("duel-boxes").innerHTML = teams.map((t, i) => `
+    <div class="team-pill t${i} ${i === activeTeam ? "on" : ""}" onclick="setTeam(${i})" title="Tap to activate team">
+      <div class="team-tag">${i === activeTeam ? "● NOW PLAYING" : "TAP TO PLAY"}</div>
+      <input value="${esc(t.name)}" aria-label="Team ${i + 1} Name" onclick="event.stopPropagation()" oninput="teams[${i}].name=this.value||'Team ${i + 1}';renderTurnStrip()">
+      <div class="team-pts">${t.score} <span style="font-size:0.9rem;font-weight:800">pts</span></div>
+    </div>
+  `).join("");
+  renderTurnStrip();
+}
+
+function renderTurnStrip() {
+  const t = teams[activeTeam];
+  const strip = $("turn-strip");
+  strip.className = `turn-strip t${activeTeam}`;
+  strip.innerHTML = `
+    <div>🎯 Turn: <b>${esc(t.name)}</b> · <span style="font-weight:700">🎤 ${esc(spotText)}</span></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      ${lastAward ? `<span class="award-chip ${lastAward.ok ? "" : "miss"}">${esc(lastAward.text)}</span>` : `<span style="font-size:0.86rem">1st wrong switches turn silently · 2nd wrong unlocks Teacher Reveal</span>`}
+      <button class="p-pill" onclick="switchTurn();Portal.SFX.pop()">🔁 Switch Turn</button>
+    </div>
+  `;
+}
+
+function setTeam(i) { activeTeam = i; Portal.SFX.pop(); renderTeams(); }
+function switchTurn() { activeTeam = 1 - activeTeam; renderTeams(); }
+
+function awardPoints(teamIdx, pts, concept, ok = true) {
+  if (ok && pts > 0) {
+    teams[teamIdx].score += pts;
+    Portal.SFX.good();
+    Portal.confetti(18, ["⭐", "🎉", "✨"]);
+    lastAward = { ok: true, text: `+${pts} pts → ${teams[teamIdx].name} (${concept})` };
+  } else {
+    Portal.SFX.bad();
+    lastAward = { ok: false, text: `Turn passed (${concept})` };
+  }
+  renderTeams();
+}
+
+function resetMatch() {
+  teams[0].score = 0;
+  teams[1].score = 0;
+  activeTeam = 0;
+  lastAward = null;
+  Portal.SFX.pop();
+  renderTeams();
+  if (curGame) openGame(curGame);
+}
+
+function openQuickVote() {
+  Portal.openPoll(
+    "Live Class Check: Which NCERT Unit game should we play next?",
+    ["🎭 Unit 1: AI & Ethics", "🕵️ Unit 2: Data Literacy", "🎡 Unit 3: Math for AI", "🪄 Unit 4: Generative AI", "💣 Hot Potato / 🃏 Memory"]
+  );
+}
+
+/* ==========================================================================
+   ARCADE HUB (6 FRESH LIVE CLASSROOM GAMES)
+   ========================================================================== */
+const GAMES = [
+  {
+    id: "u1",
+    cls: "cab-u1",
+    unit: "Unit 1 · AI Reflection, Cycle & Ethics",
+    ico: "✊",
+    live: "🔴 LIVE AI DUEL",
+    title: "AI Rock-Paper-Scissors + 4Ws Dice & Ethics Tug",
+    desc: "Students battle a live Pattern-Learning AI in RPS, spin 4Ws Story Dice for 25s pitches, and settle Ethics vs Morality buzzer duels!"
+  },
+  {
+    id: "u2",
+    cls: "cab-u2",
+    unit: "Unit 2 · Data Literacy",
+    ico: "🕵️",
+    live: "🔴 STAND-UP GAME",
+    title: "Stand-Up Data Classifier & DIKW Rocket",
+    desc: "Physical classroom movement! Whole class stands/waves for Discrete, Continuous, Qualitative, Privacy vs Security, plus DIKW Rocket stack!"
+  },
+  {
+    id: "u3",
+    cls: "cab-u3",
+    unit: "Unit 3 · Math for AI (Stats & Probability)",
+    ico: "🎡",
+    live: "🔴 LIVE WHEEL BET",
+    title: "Live Probability Spinner & Outlier Earthquake",
+    desc: "Customize wheel slices, predict theoretical probability, spin live to test experimental probability, and drop Outliers into live bar graphs!"
+  },
+  {
+    id: "u4",
+    cls: "cab-u4",
+    unit: "Unit 4 · Intro to Generative AI",
+    ico: "🪄",
+    live: "🔴 PROMPT BATTLE",
+    title: "Prompt Remix Studio & AI Glitch Hunter",
+    desc: "Upgrade weak prompts into creative outputs live, and catch Hallucinations, Deepfakes, and Generative vs Conventional AI traps!"
+  },
+  {
+    id: "hot",
+    cls: "cab-hot",
+    unit: "Units 1–4 · Live Whole-Class",
+    ico: "💣",
+    live: "🔴 20s FUSE GAME",
+    title: "Hot Potato / Pass-the-Bomb Rapid Fire",
+    desc: "Pass the imaginary or soft ball around class while the 20s fuse ticks! Wrong answer passes silently; double miss lets Teacher reveal!"
+  },
+  {
+    id: "mem",
+    cls: "cab-mem",
+    unit: "Units 1–4 · Board Flip",
+    ico: "🃏",
+    live: "🔴 4×4 TREASURE",
+    title: "4×4 Concept Memory & Pair Match",
+    desc: "TV game-show board! Teams flip 2 tiles to match NCERT Class 9 AI concepts with real examples or formulas!"
+  }
+];
+
+function showHub() {
+  clearTimers();
+  curGame = null;
+  $("view-root").innerHTML = `
+    <section class="cab-grid">
+      ${GAMES.map(g => `
+        <article class="cabinet ${g.cls}" onclick="openGame('${g.id}')">
+          <div class="cab-top">
+            <span class="cab-ico">${g.ico}</span>
+            <span class="live-badge">${g.live}</span>
+          </div>
+          <span class="unit-pill">${esc(g.unit)}</span>
+          <h2>${esc(g.title)}</h2>
+          <p>${esc(g.desc)}</p>
+          <div class="cab-go">▶ Open Live Game</div>
+        </article>
+      `).join("")}
+    </section>
+  `;
+}
+
+function openGame(id) {
+  clearTimers();
+  curGame = id;
+  Portal.SFX.pop();
+  if (id === "u1") startU1();
+  else if (id === "u2") startU2();
+  else if (id === "u3") startU3();
+  else if (id === "u4") startU4();
+  else if (id === "hot") startHotPotato();
+  else if (id === "mem") startMemory();
+}
+
+function stageShell(title, unitTag, tabsHtml, bodyHtml) {
+  $("view-root").innerHTML = `
+    <section class="stage-card">
+      <div class="stage-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <button class="g-btn slate" onclick="showHub()">← All 6 Live Games</button>
+          <div>
+            <span class="unit-pill">${esc(unitTag)}</span>
+            <h2 style="margin:3px 0 0;font-size:1.3rem">${title}</h2>
+          </div>
+        </div>
+        <div class="mode-tabs">${tabsHtml}</div>
+      </div>
+      <div id="game-body">${bodyHtml}</div>
+    </section>
+  `;
+}
+
+/* ==========================================================================
+   GAME 1 (UNIT 1): AI RPS Pattern Predictor + 4Ws Story Dice + Ethics Buzzer
+   ========================================================================== */
+const U1_DICE = {
+  who: ["🏫 School Library Readers", "🚌 Morning Bus Commuters", "🌱 School Garden Club", "🥗 Canteen Lunch Queue", "🏥 School Sickbay Nurse"],
+  what: ["Wait time & overcrowding", "Lost books / misplaced items", "Food or water wastage", "Early plant wilting", "Sorting recyclable waste"],
+  domain: ["📊 Data Science (Numbers/Trends)", "👁️ Computer Vision (Camera/Photos)", "💬 NLP (Text/Voice)"]
+};
+const U1_ETHICS_QS = [
+  {
+    q: "A school AI app shares students' home addresses without consent, even though the school rule says 'Be Helpful'. Which is violated?",
+    opts: ["AI Ethics (Data Privacy & Consent)", "Computer Vision Resolution", "Binary Conversion", "Model Deployment Speed"],
+    a: "AI Ethics (Data Privacy & Consent)",
+    tip: "Privacy & consent are core AI Ethics principles — personal data must be protected."
+  },
+  {
+    q: "What is the key difference between Morals and Ethics in Unit 1?",
+    opts: ["Morals are personal/cultural beliefs; Ethics are shared rules guiding fair group behaviour", "Morals are only for robots; Ethics are only for math", "They mean computer hardware vs software", "Ethics change every 2 seconds randomly"],
+    a: "Morals are personal/cultural beliefs; Ethics are shared rules guiding fair group behaviour",
+    tip: "NCERT Unit 1: Morals guide individual beliefs of right/wrong; Ethics are shared principles for fair AI design."
+  },
+  {
+    q: "Which 4Ws Problem Canvas block asks 'Where is the problem happening and what is its context?'",
+    opts: ["Where", "Who", "What", "Why"],
+    a: "Where",
+    tip: "Who = Stakeholders, What = Problem/Evidence, Where = Context/Location, Why = Benefits of solving."
+  },
+  {
+    q: "Which AI Project Cycle stage checks how well the trained model performs on unseen test cases?",
+    opts: ["Evaluation", "Problem Scoping", "Data Acquisition", "Data Exploration"],
+    a: "Evaluation",
+    tip: "Cycle: Problem Scoping → Data Acquisition → Data Exploration → Modelling → Evaluation → Deployment."
+  },
+  {
+    q: "Which classic NCERT Unit 1 game demonstrates Natural Language Processing (NLP)?",
+    opts: ["Semantris (word association)", "Rock, Paper, Scissors", "Stopwatch Timer", "Fixed Calculator"],
+    a: "Semantris (word association)",
+    tip: "NCERT Unit 1 highlights Rock-Paper-Scissors (Data), Quick Draw (CV), and Semantris (NLP)!"
+  }
+];
+
+let U1 = {};
+function startU1() {
+  U1 = {
+    mode: "rps",
+    rpsHist: [],
+    rpsScore: { you: 0, ai: 0, tie: 0 },
+    lastRound: null,
+    dice: { who: U1_DICE.who[0], what: U1_DICE.what[0], domain: U1_DICE.domain[0] },
+    diceLeft: 0,
+    qs: sh(U1_ETHICS_QS).map(q => ({ ...q, shuffled: sh(q.opts) })),
+    qi: 0, wrongTried: [], missTeams: [], teacherWait: false, solved: false
+  };
+  renderU1();
+}
+
+function renderU1() {
+  const tabs = `
+    <button class="mode-tab ${U1.mode === "rps" ? "on" : ""}" onclick="U1.mode='rps';renderU1()">✊ Live Pattern AI RPS</button>
+    <button class="mode-tab ${U1.mode === "dice" ? "on" : ""}" onclick="U1.mode='dice';renderU1()">🎲 4Ws Story Dice</button>
+    <button class="mode-tab ${U1.mode === "quiz" ? "on" : ""}" onclick="U1.mode='quiz';renderU1()">⚖️ Ethics &amp; Cycle Duel</button>
+  `;
+  let body = "";
+  if (U1.mode === "rps") {
+    const r = U1.lastRound;
+    body = `
+      <div class="c">
+        <p style="font-weight:800;margin:4px 0">Have the class throw ✊ Rock, ✋ Paper, or ✌️ Scissors physically — then tap their move! Watch the <b>Data Science AI</b> learn your team's pattern!</p>
+      </div>
+      <div class="rps-arena">
+        <div class="rps-box">
+          <div style="font-weight:900;color:#0369a1">${esc(teams[activeTeam].name)}</div>
+          <div class="rps-big">${r ? r.youIco : "🙋"}</div>
+          <div>Wins: <b>${U1.rpsScore.you}</b></div>
+        </div>
+        <div class="c" style="font-weight:900;font-size:1.3rem">
+          ${r ? r.verdict : "VS"}<br>
+          <small style="color:#64748b">Ties: ${U1.rpsScore.tie}</small>
+        </div>
+        <div class="rps-box">
+          <div style="font-weight:900;color:#6d28d9">🤖 Pattern-AI</div>
+          <div class="rps-big">${r ? r.aiIco : "🧠"}</div>
+          <div>AI Wins: <b>${U1.rpsScore.ai}</b></div>
+        </div>
+      </div>
+      <div class="rps-btns">
+        <button class="rps-pick" onclick="playRPS('R')">✊ Rock</button>
+        <button class="rps-pick" onclick="playRPS('P')">✋ Paper</button>
+        <button class="rps-pick" onclick="playRPS('S')">✌️ Scissors</button>
+      </div>
+      <div class="fb-banner ${r ? (r.win === 1 ? "ok" : r.win === -1 ? "bad" : "warn") : ""}">
+        ${r ? esc(r.note) : "Round 1: AI has zero history yet — play 5+ rounds so it starts predicting your pattern! Beat the AI for +30 pts!"}
+      </div>
+    `;
+  } else if (U1.mode === "dice") {
+    body = `
+      <div class="c">
+        <p style="font-weight:800">Spin the <b>4Ws Story Dice</b>! Active team gets 25 seconds to call out <b>Who, What, Where, Why</b> for the generated school AI problem!</p>
+      </div>
+      <div class="dice-row">
+        <div class="die-card"><small>Who (Stakeholders)</small><b>${esc(U1.dice.who)}</b></div>
+        <div class="die-card"><small>What (Problem)</small><b>${esc(U1.dice.what)}</b></div>
+        <div class="die-card"><small>AI Domain</small><b>${esc(U1.dice.domain)}</b></div>
+      </div>
+      <div class="row">
+        <button class="g-btn violet" onclick="spinDice()">🎲 Spin New 4Ws Challenge</button>
+        <button class="g-btn green" onclick="awardPoints(activeTeam, 100, '4Ws Pitch');switchTurn()">✅ Great 4Ws Pitch (+100 pts)</button>
+      </div>
+    `;
+  } else {
+    const q = U1.qs[U1.qi];
+    if (!q) {
+      body = `<div class="c"><h2>🎉 Unit 1 Duel Complete!</h2><div class="row"><button class="g-btn" onclick="openGame('u2')">Next Live Game: Unit 2 Data Literacy ▶</button></div></div>`;
+    } else {
+      body = `
+        <div class="c" style="font-weight:900;color:#4338ca">Challenge ${U1.qi + 1}/${U1.qs.length} · Worth +100 pts</div>
+        <h3 class="c" style="font-size:1.35rem;margin:10px auto;max-width:800px">${esc(q.q)}</h3>
+        <div class="q-opts">
+          ${q.shuffled.map(opt => {
+            const w = U1.wrongTried.includes(opt);
+            const g = U1.solved && opt === q.a;
+            return `<button class="q-opt ${g ? "good" : w ? "bad" : ""}" ${(U1.solved || U1.teacherWait || w) ? "disabled" : ""} onclick="answerU1(${JSON.stringify(opt).replace(/"/g, "&quot;")})">${esc(opt)}</button>`;
+          }).join("")}
+        </div>
+        ${U1.teacherWait ? `<div class="row"><button class="g-btn violet" onclick="revealU1()">👩‍🏫 Both Teams Missed — Teacher Reveal Answer</button></div>` : ""}
+        <div class="fb-banner ${U1.solved ? "ok" : U1.teacherWait ? "warn" : ""}" id="u1-fb">
+          ${U1.solved ? esc(q.tip) : U1.teacherWait ? "Answer hidden! Teacher, click Reveal Answer above." : "Pick carefully! Wrong answer passes turn silently."}
+        </div>
+        ${U1.solved ? `<div class="row"><button class="g-btn" onclick="U1.qi++;U1.wrongTried=[];U1.missTeams=[];U1.teacherWait=false;U1.solved=false;renderU1()">Next Challenge ▶</button></div>` : ""}
+      `;
+    }
+  }
+  stageShell("AI Reflection, Project Cycle & Ethics", "Unit 1 · NCERT Class 9", tabs, body);
+}
+
+function playRPS(you) {
+  const ico = { R: "✊", P: "✋", S: "✌️" };
+  const beats = { R: "P", P: "S", S: "R" };
+  // Simple Markov frequency predictor based on student's previous move!
+  let predicted = ["R", "P", "S"][(Math.random() * 3) | 0];
+  if (U1.rpsHist.length >= 2) {
+    const prev = U1.rpsHist[U1.rpsHist.length - 1];
+    const counts = { R: 0, P: 0, S: 0 };
+    for (let i = 0; i < U1.rpsHist.length - 1; i++) {
+      if (U1.rpsHist[i] === prev) counts[U1.rpsHist[i + 1]]++;
+    }
+    const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+    if (best[1] > 0) predicted = best[0];
+  }
+  const ai = beats[predicted];
+  U1.rpsHist.push(you);
+  let win = 0, verdict = "🤝 TIE!";
+  if (you === ai) { U1.rpsScore.tie++; }
+  else if (beats[ai] === you) { win = 1; U1.rpsScore.you++; verdict = "🎉 CLASS WINS!"; awardPoints(activeTeam, 30, "Beat Pattern AI"); }
+  else { win = -1; U1.rpsScore.ai++; verdict = "🤖 AI PREDICTED YOU!"; Portal.SFX.bad(); }
+
+  U1.lastRound = {
+    youIco: ico[you], aiIco: ico[ai], win, verdict,
+    note: win === -1 ? `AI analysed your ${U1.rpsHist.length - 1} past throws, predicted ${ico[predicted]}, and played ${ico[ai]}!` : win === 1 ? "You broke the AI's pattern and scored +30 pts!" : "Tie! Keep throwing to see if AI spots your habit!"
+  };
+  switchTurn();
+  renderU1();
+}
+
+function spinDice() {
+  Portal.SFX.spin();
+  U1.dice = {
+    who: U1_DICE.who[(Math.random() * U1_DICE.who.length) | 0],
+    what: U1_DICE.what[(Math.random() * U1_DICE.what.length) | 0],
+    domain: U1_DICE.domain[(Math.random() * U1_DICE.domain.length) | 0]
+  };
+  renderU1();
+}
+
+function answerU1(opt) {
+  const q = U1.qs[U1.qi];
+  if (opt === q.a) {
+    U1.solved = true;
+    awardPoints(activeTeam, 100, "Unit 1 Concept", true);
+    switchTurn();
+  } else {
+    U1.wrongTried.push(opt);
+    if (!U1.missTeams.includes(activeTeam)) U1.missTeams.push(activeTeam);
+    awardPoints(activeTeam, 0, "Unit 1", false);
+    if (U1.missTeams.length >= 2) { U1.teacherWait = true; }
+    else { switchTurn(); }
+  }
+  renderU1();
+}
+function revealU1() { U1.teacherWait = false; U1.solved = true; switchTurn(); renderU1(); }
+
+/* ==========================================================================
+   GAME 2 (UNIT 2): Stand-Up Physical Data Classifier + DIKW Rocket + Dirty Zap
+   ========================================================================== */
+const U2_MOVE_CARDS = [
+  { prompt: "Number of students present in Class 9B today (e.g., 34)", a: "Discrete", tip: "Countable whole numbers (34, 35) = Quantitative Discrete data!" },
+  { prompt: "Exact height of a student measured as 158.7 cm", a: "Continuous", tip: "Measured values that can take decimals = Quantitative Continuous data!" },
+  { prompt: "Student feedback: 'The interactive games made AI super fun!'", a: "Qualitative", tip: "Words, opinions, or descriptions = Qualitative data!" },
+  { prompt: "Adding 2-step verification & strong passwords to protect school files", a: "Security", tip: "Protecting systems/data from hackers & leaks = Data Security!" },
+  { prompt: "Asking parents' permission & hiding names before publishing a survey", a: "Privacy", tip: "Consent & controlling who sees personal information = Data Privacy!" },
+  { prompt: "Daily temperature measured as 31.4°C", a: "Continuous", tip: "Measured on a continuous scale with decimals = Continuous Quantitative!" },
+  { prompt: "Number of goals scored in a football match (3)", a: "Discrete", tip: "Countable whole numbers (0, 1, 2, 3) = Discrete Quantitative!" }
+];
+const U2_DIKW = [
+  { tier: "4. Wisdom (Smart Action)", txt: "Carry an umbrella & shift assembly indoors today" },
+  { tier: "3. Knowledge (Pattern)", txt: "Humidity 90% + falling pressure means rain is likely" },
+  { tier: "2. Information (Context)", txt: "Morning humidity is 90% and pressure dropped at 7 AM" },
+  { tier: "1. Data (Raw Facts)", txt: "Raw readings: 90, 1002, 28" }
+];
+
+let U2 = {};
+function startU2() {
+  U2 = {
+    mode: "move",
+    cards: sh(U2_MOVE_CARDS), ci: 0, wrongTried: [], missTeams: [], teacherWait: false, solved: false,
+    dikwPool: sh(U2_DIKW), dikwSlots: {}, selDikw: null
+  };
+  renderU2();
+}
+
+function renderU2() {
+  const tabs = `
+    <button class="mode-tab ${U2.mode === "move" ? "on" : ""}" onclick="U2.mode='move';renderU2()">🏃 Stand-Up Data Classifier</button>
+    <button class="mode-tab ${U2.mode === "dikw" ? "on" : ""}" onclick="U2.mode='dikw';renderU2()">🚀 DIKW Data Pyramid</button>
+  `;
+  let body = "";
+  if (U2.mode === "move") {
+    const c = U2.cards[U2.ci];
+    if (!c) {
+      body = `<div class="c"><h2>🎉 Unit 2 Complete!</h2><div class="row"><button class="g-btn violet" onclick="openGame('u3')">Next Live Game: Unit 3 Math for AI ▶</button></div></div>`;
+    } else {
+      const choices = [
+        { k: "Discrete", label: "🧍 STAND UP: Discrete (Countable)" },
+        { k: "Continuous", label: "🙌 HANDS UP: Continuous (Measured)" },
+        { k: "Qualitative", label: "👋 WAVE: Qualitative (Text/Media)" },
+        { k: "Privacy", label: "🔒 SHIELD ARMS: Data Privacy" },
+        { k: "Security", label: "🔑 LOCK HANDS: Data Security" }
+      ];
+      body = `
+        <div class="move-card">
+          <div style="font-weight:900;color:#047857">LIVE CLASSROOM ACTION (${U2.ci + 1}/${U2.cards.length}) · +100 pts</div>
+          <p style="font-size:1.45rem;font-weight:900;margin:10px 0;color:#0f172a">"${esc(c.prompt)}"</p>
+          <p style="margin:0;color:#334155;font-weight:700">Whole class acts out the move first — then active team taps the matching button!</p>
+        </div>
+        <div class="action-legend">
+          ${choices.map(ch => {
+            const w = U2.wrongTried.includes(ch.k);
+            const g = U2.solved && ch.k === c.a;
+            return `<button class="leg-pill ${g ? "good" : w ? "bad" : ""}" ${(U2.solved || U2.teacherWait || w) ? "disabled" : ""} onclick="pickU2('${ch.k}')">${ch.label}</button>`;
+          }).join("")}
+        </div>
+        ${U2.teacherWait ? `<div class="row"><button class="g-btn violet" onclick="U2.teacherWait=false;U2.solved=true;switchTurn();renderU2()">👩‍🏫 Both Teams Missed — Teacher Reveal Answer</button></div>` : ""}
+        <div class="fb-banner ${U2.solved ? "ok" : U2.teacherWait ? "warn" : ""}">
+          ${U2.solved ? esc(c.tip) : U2.teacherWait ? "Answer hidden! Teacher, click Reveal above." : "Every wrong tap passes the turn silently to the other team!"}
+        </div>
+        ${U2.solved ? `<div class="row"><button class="g-btn green" onclick="U2.ci++;U2.wrongTried=[];U2.missTeams=[];U2.teacherWait=false;U2.solved=false;renderU2()">Next Action Card ▶</button></div>` : ""}
+      `;
+    }
+  } else {
+    const rem = U2.dikwPool.filter(d => !U2.dikwSlots[d.tier]);
+    body = `
+      <div class="c">
+        <p style="font-weight:800">Tap a card below, then tap its matching tier in the <b>Data Pyramid (Data → Information → Knowledge → Wisdom)</b> (+80 pts each)!</p>
+      </div>
+      <div class="row">
+        ${rem.length ? rem.map(d => `<button class="g-btn ${U2.selDikw === d.tier ? "orange" : "slate"}" onclick="U2.selDikw='${d.tier}';renderU2()">${esc(d.txt)}</button>`).join("") : "<b style='color:#16a34a'>🚀 DIKW Rocket Complete!</b>"}
+      </div>
+      <div style="max-width:680px;margin:14px auto;display:flex;flex-direction:column;gap:8px">
+        ${U2_DIKW.map(t => {
+          const hit = U2.dikwSlots[t.tier];
+          return `<div onclick="dropDikw('${t.tier}')" style="padding:12px 16px;border-radius:16px;border:3px ${hit ? "solid #16a34a" : "dashed #94a3b8"};background:${hit ? "#dcfce7" : "#f8fafc"};cursor:pointer;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+            <b>${esc(t.tier)}</b>
+            <span>${hit ? "✅ " + esc(t.txt) : "Tap to place here"}</span>
+          </div>`;
+        }).join("")}
+      </div>
+    `;
+  }
+  stageShell("Data Literacy · Stand-Up & DIKW Lab", "Unit 2 · NCERT Class 9", tabs, body);
+}
+
+function pickU2(k) {
+  const c = U2.cards[U2.ci];
+  if (k === c.a) {
+    U2.solved = true;
+    awardPoints(activeTeam, 100, "Data Literacy", true);
+    switchTurn();
+  } else {
+    U2.wrongTried.push(k);
+    if (!U2.missTeams.includes(activeTeam)) U2.missTeams.push(activeTeam);
+    awardPoints(activeTeam, 0, "Data Literacy", false);
+    if (U2.missTeams.length >= 2) U2.teacherWait = true;
+    else switchTurn();
+  }
+  renderU2();
+}
+
+function dropDikw(tier) {
+  if (!U2.selDikw || U2.dikwSlots[tier]) return;
+  if (U2.selDikw === tier) {
+    U2.dikwSlots[tier] = true;
+    U2.selDikw = null;
+    awardPoints(activeTeam, 80, "DIKW Pyramid", true);
+    switchTurn();
+  } else {
+    U2.selDikw = null;
+    awardPoints(activeTeam, 0, "DIKW Pyramid", false);
+    switchTurn();
+  }
+  renderU2();
+}
+
+/* ==========================================================================
+   GAME 3 (UNIT 3): Live Probability Wheel & Outlier Earthquake
+   ========================================================================== */
+const WHEEL_PAL = [
+  { name: "Sky Blue", color: "#0ea5e9" },
+  { name: "Orange", color: "#f97316" },
+  { name: "Emerald", color: "#10b981" },
+  { name: "Gold", color: "#eab308" }
+];
+let U3 = {};
+function startU3() {
+  U3 = {
+    mode: "wheel",
+    counts: [3, 2, 2, 1], // total 8 slices
+    rot: 0,
+    spinning: false,
+    betColor: 0,
+    exp: [0, 0, 0, 0],
+    lastHit: null,
+    bars: [12, 14, 14, 16, 18],
+    eqChallengeSolved: false
+  };
+  renderU3();
+}
+
+function buildWheelSVG(counts) {
+  const sectors = [];
+  counts.forEach((cnt, cIdx) => { for (let i = 0; i < cnt; i++) sectors.push(cIdx); });
+  const total = sectors.length || 1;
+  let paths = "";
+  sectors.forEach((cIdx, i) => {
+    const a1 = (i / total) * Math.PI * 2 - Math.PI / 2;
+    const a2 = ((i + 1) / total) * Math.PI * 2 - Math.PI / 2;
+    const x1 = 145 + 138 * Math.cos(a1), y1 = 145 + 138 * Math.sin(a1);
+    const x2 = 145 + 138 * Math.cos(a2), y2 = 145 + 138 * Math.sin(a2);
+    const large = (a2 - a1) > Math.PI ? 1 : 0;
+    paths += `<path d="M145,145 L${x1.toFixed(1)},${y1.toFixed(1)} A138,138 0 ${large},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${WHEEL_PAL[cIdx].color}" stroke="#ffffff" stroke-width="3"/>`;
+  });
+  return paths;
+}
+
+function renderU3() {
+  const tabs = `
+    <button class="mode-tab ${U3.mode === "wheel" ? "on" : ""}" onclick="U3.mode='wheel';renderU3()">🎡 Live Probability Spinner</button>
+    <button class="mode-tab ${U3.mode === "eq" ? "on" : ""}" onclick="U3.mode='eq';renderU3()">📈 Outlier Earthquake (Mean vs Median)</button>
+  `;
+  let body = "";
+  if (U3.mode === "wheel") {
+    const totalSlices = U3.counts.reduce((a, b) => a + b, 0);
+    const totalSpins = U3.exp.reduce((a, b) => a + b, 0);
+    body = `
+      <div class="wheel-layout">
+        <div>
+          <div class="wheel-wrap">
+            <div class="wheel-ptr">🔻</div>
+            <svg id="prob-svg" viewBox="0 0 290 290" style="transform:rotate(${U3.rot}deg)">
+              ${buildWheelSVG(U3.counts)}
+              <circle cx="145" cy="145" r="22" fill="#fff" stroke="#0f172a" stroke-width="4"/>
+            </svg>
+          </div>
+          <div class="row">
+            <button class="g-btn violet" ${U3.spinning ? "disabled" : ""} onclick="spinWheel()">🎡 SPIN LIVE WHEEL!</button>
+          </div>
+        </div>
+        <div style="space-y:10px">
+          <p style="font-weight:800;margin-top:0">1) Customize the <b>${totalSlices} Wheel Slices</b>, 2) Pick a colour prediction for <b>${esc(teams[activeTeam].name)}</b> (+100 pts if it lands!), 3) Compare Theoretical vs Experimental %!</p>
+          <div style="display:grid;gap:8px">
+            ${WHEEL_PAL.map((p, idx) => {
+              const theo = totalSlices ? Math.round((U3.counts[idx] / totalSlices) * 100) : 0;
+              const expPct = totalSpins ? Math.round((U3.exp[idx] / totalSpins) * 100) : 0;
+              return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:14px;background:#f8fafc;border:2px solid ${U3.betColor === idx ? p.color : "#cbd5e1"}">
+                <button class="p-pill ${U3.betColor === idx ? "primary" : ""}" style="${U3.betColor === idx ? `background:${p.color};border-color:${p.color}` : ""}" onclick="U3.betColor=${idx};renderU3()">🎯 Bet ${p.name}</button>
+                <span style="font-weight:800">Slices: ${U3.counts[idx]}/${totalSlices} (${theo}%)</span>
+                <button class="p-pill" onclick="adjSlice(${idx},-1)">-</button>
+                <button class="p-pill" onclick="adjSlice(${idx},1)">+</button>
+                <span style="margin-left:auto;font-weight:800;color:#475569">Spins: ${U3.exp[idx]} (${expPct}%)</span>
+              </div>`;
+            }).join("")}
+          </div>
+          <div class="fb-banner ${U3.lastHit ? (U3.lastHit.won ? "ok" : "warn") : ""}">
+            ${U3.lastHit ? esc(U3.lastHit.msg) : "Notice: More spins bring Experimental Probability closer to Theoretical Probability!"}
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    const arr = U3.bars;
+    const mean = +(arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
+    const s = [...arr].sort((a, b) => a - b);
+    const median = s[2];
+    const hasOutlier = Math.max(...arr) >= 60;
+    body = `
+      <div class="c">
+        <p style="font-weight:800;margin:4px 0">Tap <b>Drop Outlier (90)</b> or adjust bars live! Watch what happens to <b>Mean</b> vs <b>Median</b> when one extreme value enters!</p>
+      </div>
+      <div class="eq-bars">
+        ${arr.map((v, i) => `
+          <div class="eq-col">
+            <div class="eq-fill ${v >= 60 ? "out" : ""}" style="height:${Math.min(132, Math.max(24, v * 1.4))}px">${v}</div>
+            <div style="display:flex;gap:4px">
+              <button class="p-pill" style="padding:3px 9px" onclick="U3.bars[${i}]=Math.max(4,U3.bars[${i}]-2);Portal.SFX.tick();renderU3()">-</button>
+              <button class="p-pill" style="padding:3px 9px" onclick="U3.bars[${i}]=Math.min(96,U3.bars[${i}]+2);Portal.SFX.tick();renderU3()">+</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="row">
+        <span class="unit-pill" style="font-size:1.05rem;padding:8px 16px">Mean (Average): <b>${mean}</b></span>
+        <span class="unit-pill" style="font-size:1.05rem;padding:8px 16px;background:#dcfce7;color:#14532d">Median (Middle): <b>${median}</b></span>
+        <button class="g-btn orange" onclick="U3.bars[4]=90;Portal.SFX.box();renderU3()">💥 Drop 90-pt Outlier!</button>
+        <button class="g-btn slate" onclick="U3.bars=[12,14,14,16,18];renderU3()">🔄 Reset Bars</button>
+      </div>
+      ${hasOutlier && !U3.eqChallengeSolved ? `
+        <div class="fb-banner warn">
+          Quick Concept Check (+100 pts): Why did Mean jump to <b>${mean}</b> while Median stayed at <b>${median}</b>?
+          <div class="row">
+            <button class="g-btn green" onclick="U3.eqChallengeSolved=true;awardPoints(activeTeam,100,'Median & Outliers');switchTurn();renderU3()">Mean adds every value, so extreme outliers pull it; Median only looks at the middle!</button>
+          </div>
+        </div>
+      ` : `<div class="fb-banner ok">Drop the 90-point Outlier to see why AI engineers check Median alongside Mean!</div>`}
+    `;
+  }
+  stageShell("Math for AI · Probability Wheel & Outlier Lab", "Unit 3 · NCERT Class 9", tabs, body);
+}
+
+function adjSlice(idx, d) {
+  const total = U3.counts.reduce((a, b) => a + b, 0);
+  if (d < 0 && U3.counts[idx] <= 0) return;
+  if (d < 0 && total <= 2) return;
+  if (d > 0 && total >= 12) return;
+  U3.counts[idx] += d;
+  Portal.SFX.pop();
+  renderU3();
+}
+
+function spinWheel() {
+  if (U3.spinning) return;
+  U3.spinning = true;
+  const sectors = [];
+  U3.counts.forEach((cnt, cIdx) => { for (let i = 0; i < cnt; i++) sectors.push(cIdx); });
+  const pickIdx = (Math.random() * sectors.length) | 0;
+  const hitColor = sectors[pickIdx];
+  const sliceDeg = 360 / sectors.length;
+  // Pointer is at top (0 deg). Sector i covers [i*sliceDeg, (i+1)*sliceDeg] clockwise from top.
+  const targetMod = (360 - (pickIdx * sliceDeg + sliceDeg / 2)) % 360;
+  const curMod = ((U3.rot % 360) + 360) % 360;
+  const delta = ((targetMod - curMod + 360) % 360) + 1080;
+  U3.rot += delta;
+  Portal.SFX.spin();
+  renderU3();
+
+  setTimeout(() => {
+    U3.spinning = false;
+    U3.exp[hitColor]++;
+    const won = hitColor === U3.betColor;
+    if (won) {
+      awardPoints(activeTeam, 100, "Probability Prediction", true);
+    } else {
+      Portal.SFX.pop();
+      lastAward = { ok: false, text: `Landed on ${WHEEL_PAL[hitColor].name} — next turn!` };
+      renderTeams();
+    }
+    U3.lastHit = {
+      won,
+      msg: won
+        ? `🎉 Landed on ${WHEEL_PAL[hitColor].name}! ${teams[activeTeam].name} predicted right (+100 pts)!`
+        : `Landed on ${WHEEL_PAL[hitColor].name}! Compare your Experimental % with Theoretical %!`
+    };
+    switchTurn();
+    renderU3();
+  }, 2450);
+}
+
+/* ==========================================================================
+   GAME 4 (UNIT 4): Generative AI Prompt Remix & Glitch Hunter
+   ========================================================================== */
+const U4_GLITCHES = [
+  {
+    q: "A GenAI chatbot confidently cites a made-up NCERT textbook page that does not exist. What is this limitation called?",
+    opts: ["Hallucination", "Tokenisation", "Data Compression", "Over-cooling"],
+    a: "Hallucination",
+    tip: "Generative AI can invent plausible-sounding false facts (Hallucinations) — always verify!"
+  },
+  {
+    q: "Which AI system is GENERATIVE AI rather than Conventional/Discriminative AI?",
+    opts: ["An AI that creates an original science poster image from a text prompt", "An email filter sorting Spam vs Not Spam", "A weather model predicting tomorrow's temperature (32°C)", "A scanner classifying fruit as Apple or Mango"],
+    a: "An AI that creates an original science poster image from a text prompt",
+    tip: "Generative AI creates brand-new content (text, images, audio, video, code); Conventional AI classifies or predicts."
+  },
+  {
+    q: "A viral audio clip uses Generative AI to imitate a teacher's voice saying exams are cancelled. What should students do?",
+    opts: ["Verify with official school notice & report it without forwarding", "Forward it to every friend immediately", "Trust it because the voice sounds real", "Delete school timetables"],
+    a: "Verify with official school notice & report it without forwarding",
+    tip: "Deepfake audio/video can spread misinformation — verify official sources first!"
+  },
+  {
+    q: "When using Generative AI to help brainstorm a school project, what is the most responsible practice?",
+    opts: ["Fact-check outputs, write in your own words, and acknowledge AI help", "Copy-paste everything blindly as 100% your own work", "Share classmates' private phone numbers in the prompt", "Never check for bias or errors"],
+    a: "Fact-check outputs, write in your own words, and acknowledge AI help",
+    tip: "Transparency, verification, and privacy keep Generative AI responsible and helpful."
+  }
+];
+
+let U4 = {};
+function startU4() {
+  U4 = {
+    mode: "remix",
+    role: false, aud: false, fmt: false, twist: false,
+    qs: sh(U4_GLITCHES).map(q => ({ ...q, shuffled: sh(q.opts) })),
+    qi: 0, wrongTried: [], missTeams: [], teacherWait: false, solved: false
+  };
+  renderU4();
+}
+
+function renderU4() {
+  const tabs = `
+    <button class="mode-tab ${U4.mode === "remix" ? "on" : ""}" onclick="U4.mode='remix';renderU4()">🪄 Prompt Remix Studio</button>
+    <button class="mode-tab ${U4.mode === "glitch" ? "on" : ""}" onclick="U4.mode='glitch';renderU4()">🚨 GenAI Glitch Hunter</button>
+  `;
+  let body = "";
+  if (U4.mode === "remix") {
+    const score = [U4.role, U4.aud, U4.fmt, U4.twist].filter(Boolean).length;
+    const promptStr = [
+      U4.role ? "Act as an enthusiastic Planetarium Guide." : "",
+      "Explain how volcanoes erupt",
+      U4.aud ? "for Class 9 students using a fizzy soda-bottle analogy" : "",
+      U4.fmt ? "in 3 short bullet points" : "",
+      U4.twist ? "and finish with 1 fun riddle!" : "."
+    ].filter(Boolean).join(" ");
+    const outStr = score === 0
+      ? "😐 Weak AI Output: 'A volcano is an opening in Earth's crust where magma escapes...' (Dry & textbook-like)"
+      : score < 4
+        ? "🙂 Better! Keep adding all 4 Secret Remix Chips (Role, Audience, Format, Twist) to unlock the Super Prompt!"
+        : "🤩 Super Output: '1) Think of magma like a shaken soda bottle! 2) Gas pressure pushes rock upward... 3) Lava cools into new land. 🧩 Riddle: What mountain blows its top when it gets too hot?'";
+    body = `
+      <div class="c">
+        <p style="font-weight:800">Click the 4 <b>Secret Remix Chips</b> to transform a weak prompt into a Creative Class 9 Prompt (+100 pts)!</p>
+      </div>
+      <div class="row">
+        <button class="g-btn ${U4.role ? "green" : "slate"}" onclick="U4.role=!U4.role;Portal.SFX.pop();renderU4()">🎭 + Role (Guide)</button>
+        <button class="g-btn ${U4.aud ? "green" : "slate"}" onclick="U4.aud=!U4.aud;Portal.SFX.pop();renderU4()">🎓 + Audience &amp; Analogy</button>
+        <button class="g-btn ${U4.fmt ? "green" : "slate"}" onclick="U4.fmt=!U4.fmt;Portal.SFX.pop();renderU4()">📋 + 3 Bullet Format</button>
+        <button class="g-btn ${U4.twist ? "green" : "slate"}" onclick="U4.twist=!U4.twist;Portal.SFX.pop();renderU4()">🧩 + Fun Riddle Twist</button>
+      </div>
+      <div class="prompt-card"><b>Live Prompt (${score * 25}% Power):</b> "${esc(promptStr)}"</div>
+      <div class="fb-banner ${score === 4 ? "ok" : ""}">${esc(outStr)}</div>
+      ${score === 4 ? `<div class="row"><button class="g-btn orange" onclick="awardPoints(activeTeam,100,'Prompt Remix');switchTurn();U4.mode='glitch';renderU4()">🚀 Claim +100 pts &amp; Hunt GenAI Glitches ▶</button></div>` : ""}
+    `;
+  } else {
+    const q = U4.qs[U4.qi];
+    if (!q) {
+      body = `<div class="c"><h2>🎉 Unit 4 Complete!</h2><div class="row"><button class="g-btn rose" onclick="openGame('hot')">Try Live Hot Potato Fuse ▶</button></div></div>`;
+    } else {
+      body = `
+        <div class="c" style="font-weight:900;color:#c2410c">Glitch Case ${U4.qi + 1}/${U4.qs.length} · Worth +100 pts</div>
+        <h3 class="c" style="font-size:1.35rem;margin:10px auto;max-width:800px">${esc(q.q)}</h3>
+        <div class="q-opts">
+          ${q.shuffled.map(opt => {
+            const w = U4.wrongTried.includes(opt);
+            const g = U4.solved && opt === q.a;
+            return `<button class="q-opt ${g ? "good" : w ? "bad" : ""}" ${(U4.solved || U4.teacherWait || w) ? "disabled" : ""} onclick="answerU4(${JSON.stringify(opt).replace(/"/g, "&quot;")})">${esc(opt)}</button>`;
+          }).join("")}
+        </div>
+        ${U4.teacherWait ? `<div class="row"><button class="g-btn violet" onclick="U4.teacherWait=false;U4.solved=true;switchTurn();renderU4()">👩‍🏫 Both Teams Missed — Teacher Reveal Answer</button></div>` : ""}
+        <div class="fb-banner ${U4.solved ? "ok" : U4.teacherWait ? "warn" : ""}">
+          ${U4.solved ? esc(q.tip) : U4.teacherWait ? "Answer hidden! Teacher, click Reveal above." : "Wrong choice passes turn silently without disclosing the answer!"}
+        </div>
+        ${U4.solved ? `<div class="row"><button class="g-btn orange" onclick="U4.qi++;U4.wrongTried=[];U4.missTeams=[];U4.teacherWait=false;U4.solved=false;renderU4()">Next Glitch Case ▶</button></div>` : ""}
+      `;
+    }
+  }
+  stageShell("Introduction to Generative AI", "Unit 4 · NCERT Class 9", tabs, body);
+}
+
+function answerU4(opt) {
+  const q = U4.qs[U4.qi];
+  if (opt === q.a) {
+    U4.solved = true;
+    awardPoints(activeTeam, 100, "Generative AI", true);
+    switchTurn();
+  } else {
+    U4.wrongTried.push(opt);
+    if (!U4.missTeams.includes(activeTeam)) U4.missTeams.push(activeTeam);
+    awardPoints(activeTeam, 0, "Generative AI", false);
+    if (U4.missTeams.length >= 2) U4.teacherWait = true;
+    else switchTurn();
+  }
+  renderU4();
+}
+
+/* ==========================================================================
+   GAME 5 (ALL UNITS 1-4): LIVE HOT POTATO / PASS-THE-BOMB RAPID FIRE
+   ========================================================================== */
+const HOT_BANK = [
+  { u: "Unit 1", q: "Which AI Project Cycle stage defines Who, What, Where, and Why?", opts: ["Problem Scoping", "Modelling", "Evaluation", "Deployment"], a: "Problem Scoping", tip: "The 4Ws Problem Canvas belongs to Problem Scoping." },
+  { u: "Unit 2", q: "Which sits at the TOP of the DIKW Data Pyramid (taking smart action)?", opts: ["Wisdom", "Data", "Information", "Raw Numbers"], a: "Wisdom", tip: "Bottom to top: Data → Information → Knowledge → Wisdom." },
+  { u: "Unit 3", q: "If an event is IMPOSSIBLE, what is its exact probability value?", opts: ["0", "0.5", "1", "0.25"], a: "0", tip: "Probability ranges from 0 (Impossible) to 1 (Certain)." },
+  { u: "Unit 4", q: "What is it called when Generative AI invents false facts confidently?", opts: ["Hallucination", "Classification", "Variance", "Clustering"], a: "Hallucination", tip: "LLMs can hallucinate plausible-sounding untruths." },
+  { u: "Unit 2", q: "Exact weight of a school bag measured as 3.65 kg is what type of data?", opts: ["Continuous Quantitative", "Discrete Quantitative", "Qualitative", "Unstructured Audio"], a: "Continuous Quantitative", tip: "Measurements that take decimal/fractional values are Continuous." },
+  { u: "Unit 3", q: "For the dataset [4, 6, 6, 8, 56], which measure stays unaffected by the outlier 56?", opts: ["Median (6)", "Mean (16)", "Sum (80)", "Range (52)"], a: "Median (6)", tip: "Median looks only at the middle sorted value (6)." },
+  { u: "Unit 1", q: "A facial unlock AI fails more often on darker skin tones because training photos lacked diversity. This is:", opts: ["AI Bias", "Data Encryption", "Algorithm Speed", "Generative Poetry"], a: "AI Bias", tip: "Unbalanced training data creates AI Bias." },
+  { u: "Unit 4", q: "Which of these is a Generative AI task?", opts: ["Creating a brand-new song melody from a mood prompt", "Flagging spam vs not spam", "Counting students in a row", "Measuring room temperature"], a: "Creating a brand-new song melody from a mood prompt", tip: "Generative AI produces brand-new creative content." }
+];
+
+let HOT = {};
+function startHotPotato() {
+  HOT = {
+    qs: sh(HOT_BANK).map(q => ({ ...q, shuffled: sh(q.opts) })),
+    qi: 0, sec: 20, running: false, wrongTried: [], missTeams: [], teacherWait: false, solved: false
+  };
+  renderHot();
+}
+
+function renderHot() {
+  const q = HOT.qs[HOT.qi];
+  let body = "";
+  if (!q) {
+    body = `<div class="c"><h2>💣 Hot Potato Survived!</h2><div class="row"><button class="g-btn violet" onclick="startHotPotato()">🔁 Play New Shuffled Bomb Round</button><button class="g-btn green" onclick="openGame('mem')">Play 4×4 Memory Match ▶</button></div></div>`;
+  } else {
+    body = `
+      <div class="bomb-box">
+        <div class="bomb-ico ${HOT.running ? "tick" : ""}">${HOT.sec === 0 ? "💥" : "💣"}</div>
+        <div style="font-weight:900;font-size:1.3rem;color:${HOT.sec <= 5 ? "#be123c" : "#0f172a"}">
+          Fuse: ${HOT.sec}s · ${esc(q.u)} (${HOT.qi + 1}/${HOT.qs.length})
+        </div>
+        <div class="fuse-track"><div class="fuse-fill" style="width:${(HOT.sec / 20) * 100}%"></div></div>
+        <div class="row" style="margin-top:6px">
+          <button class="g-btn rose" onclick="toggleFuse()">${HOT.running ? "⏸️ Pause Fuse" : "🔥 Light 20s Fuse!"}</button>
+          <button class="g-btn slate" onclick="Portal.openPicker('9', setSpotStudent)">🎤 Pick Student Holding Bomb</button>
+        </div>
+        <h3 style="font-size:1.35rem;margin:14px auto;max-width:780px">${esc(q.q)}</h3>
+        <div class="q-opts">
+          ${q.shuffled.map(opt => {
+            const w = HOT.wrongTried.includes(opt);
+            const g = HOT.solved && opt === q.a;
+            return `<button class="q-opt ${g ? "good" : w ? "bad" : ""}" ${(HOT.solved || HOT.teacherWait || w) ? "disabled" : ""} onclick="answerHot(${JSON.stringify(opt).replace(/"/g, "&quot;")})">${esc(opt)}</button>`;
+          }).join("")}
+        </div>
+        ${HOT.teacherWait ? `<div class="row"><button class="g-btn violet" onclick="HOT.teacherWait=false;HOT.solved=true;clearTimers();HOT.running=false;switchTurn();renderHot()">👩‍🏫 Teacher Reveal Answer &amp; Defuse</button></div>` : ""}
+        <div class="fb-banner ${HOT.solved ? "ok" : HOT.teacherWait ? "warn" : ""}">
+          ${HOT.solved ? esc(q.tip) : HOT.teacherWait ? "Fuse paused / Both teams missed! Teacher, click Reveal above." : "Light the fuse and pass the potato! Wrong answer switches turn silently!"}
+        </div>
+        ${HOT.solved ? `<div class="row"><button class="g-btn green" onclick="HOT.qi++;HOT.sec=20;HOT.running=false;HOT.wrongTried=[];HOT.missTeams=[];HOT.teacherWait=false;HOT.solved=false;clearTimers();renderHot()">Pass Bomb to Next Question ▶</button></div>` : ""}
+      </div>
+    `;
+  }
+  stageShell("Live Classroom Hot Potato Fuse", "Units 1–4 · Rapid Fire", "", body);
+}
+
+function toggleFuse() {
+  if (HOT.running) {
+    clearTimers();
+    HOT.running = false;
+    renderHot();
+    return;
+  }
+  if (HOT.sec <= 0) HOT.sec = 20;
+  HOT.running = true;
+  renderHot();
+  activeTimer = setInterval(() => {
+    if (!HOT.running) return;
+    HOT.sec--;
+    Portal.SFX.tick();
+    if (HOT.sec <= 0) {
+      clearTimers();
+      HOT.running = false;
+      HOT.teacherWait = true;
+      Portal.SFX.bad();
+    }
+    renderHot();
+  }, 1000);
+}
+
+function answerHot(opt) {
+  const q = HOT.qs[HOT.qi];
+  if (opt === q.a) {
+    clearTimers();
+    HOT.running = false;
+    HOT.solved = true;
+    awardPoints(activeTeam, 100, "Hot Potato Defused", true);
+    switchTurn();
+  } else {
+    HOT.wrongTried.push(opt);
+    if (!HOT.missTeams.includes(activeTeam)) HOT.missTeams.push(activeTeam);
+    awardPoints(activeTeam, 0, "Hot Potato", false);
+    if (HOT.missTeams.length >= 2) {
+      clearTimers();
+      HOT.running = false;
+      HOT.teacherWait = true;
+    } else {
+      switchTurn();
+    }
+  }
+  renderHot();
+}
+
+/* ==========================================================================
+   GAME 6 (ALL UNITS 1-4): 4x4 LIVE MEMORY & CONCEPT TREASURE GRID
+   ========================================================================== */
+const MEM_PAIRS = [
+  { id: "p1", a: "🎯 4Ws Canvas", b: "Who, What, Where, Why (Unit 1)" },
+  { id: "p2", a: "⚖️ AI Bias", b: "Unfair result from skewed data (Unit 1)" },
+  { id: "p3", a: "🔺 DIKW Top", b: "Wisdom: smart action from data (Unit 2)" },
+  { id: "p4", a: "📏 Continuous Data", b: "Measured values like 156.4 cm (Unit 2)" },
+  { id: "p5", a: "📊 Median", b: "Middle value steady vs outliers (Unit 3)" },
+  { id: "p6", a: "🎲 Probability = 1", b: "A Certain event (Unit 3)" },
+  { id: "p7", a: "✨ Generative AI", b: "Creates new text, images or code (Unit 4)" },
+  { id: "p8", a: "👻 Hallucination", b: "Confident false GenAI output (Unit 4)" }
+];
+
+let MEM = {};
+function startMemory() {
+  const tiles = [];
+  MEM_PAIRS.forEach(p => {
+    tiles.push({ pairId: p.id, label: p.a, owner: null });
+    tiles.push({ pairId: p.id, label: p.b, owner: null });
+  });
+  MEM = { tiles: sh(tiles), open: [], lock: false, msg: "Flip 2 tiles to match an NCERT Concept with its Meaning! Match = +100 pts & go again!" };
+  renderMemory();
+}
+
+function renderMemory() {
+  const doneCount = MEM.tiles.filter(t => t.owner !== null).length / 2;
+  const body = `
+    <div class="c">
+      <p style="font-weight:800;margin:4px 0">Pairs Found: <b>${doneCount}/8</b> · Every match earns <b>+100 pts</b> and keeps your turn!</p>
+    </div>
+    <div class="mem-grid">
+      ${MEM.tiles.map((t, i) => {
+        const isOpen = MEM.open.includes(i);
+        const cls = t.owner !== null ? `matched-${t.owner}` : isOpen ? "open" : "";
+        return `<button class="mem-tile ${cls}" onclick="flipTile(${i})">
+          ${t.owner !== null || isOpen ? esc(t.label) : `❓ #${i + 1}`}
+        </button>`;
+      }).join("")}
+    </div>
+    <div class="fb-banner ${doneCount === 8 ? "ok" : ""}">${esc(MEM.msg)}</div>
+    <div class="row"><button class="g-btn slate" onclick="startMemory()">🔀 Shuffle New 4×4 Board</button></div>
+  `;
+  stageShell("4×4 NCERT Concept Memory Match", "Units 1–4 · Board Flip", "", body);
+}
+
+function flipTile(idx) {
+  if (MEM.lock || MEM.tiles[idx].owner !== null || MEM.open.includes(idx)) return;
+  MEM.open.push(idx);
+  Portal.SFX.pop();
+  renderMemory();
+
+  if (MEM.open.length === 2) {
+    MEM.lock = true;
+    const [i1, i2] = MEM.open;
+    const t1 = MEM.tiles[i1], t2 = MEM.tiles[i2];
+    if (t1.pairId === t2.pairId) {
+      t1.owner = activeTeam;
+      t2.owner = activeTeam;
+      MEM.open = [];
+      MEM.lock = false;
+      MEM.msg = `🎉 Pair matched by ${teams[activeTeam].name}! +100 pts & take another flip!`;
+      awardPoints(activeTeam, 100, "Memory Match", true);
+      renderMemory();
+    } else {
+      MEM.msg = `❌ Not a match! Turn passes to ${teams[1 - activeTeam].name}!`;
+      renderMemory();
+      setTimeout(() => {
+        MEM.open = [];
+        MEM.lock = false;
+        switchTurn();
+        renderMemory();
+      }, 1050);
+    }
+  }
+}
+
+/* ---------- Boot ---------- */
+renderTeams();
+const hashGame = location.hash.match(/^#(u1|u2|u3|u4|hot|mem)$/);
+if (hashGame) openGame(hashGame[1]);
+else showHub();
+</script>
+</body>
+</html>
