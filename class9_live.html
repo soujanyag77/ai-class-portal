@@ -974,18 +974,28 @@ const WHEEL_PAL = [
   { name: "Emerald", color: "#10b981" },
   { name: "Gold", color: "#eab308" }
 ];
+const EQ_DATASETS = [
+  [12, 14, 14, 16, 18],
+  [10, 12, 12, 16, 20],
+  [8, 10, 10, 14, 18],
+  [14, 16, 18, 18, 24]
+];
 let U3 = {};
 function startU3() {
+  const ds = EQ_DATASETS[(Math.random() * EQ_DATASETS.length) | 0];
   U3 = {
     mode: "wheel",
-    counts: [3, 2, 2, 1], // total 8 slices
+    counts: [3, 2, 2, 1],
     rot: 0,
+    prevRot: 0,
     spinning: false,
-    betColor: 0,
+    teamBets: [0, 1],
     exp: [0, 0, 0, 0],
     lastHit: null,
-    bars: [12, 14, 14, 16, 18],
-    eqChallengeSolved: false
+    bars: [...ds],
+    baseBars: [...ds],
+    hideStats: true,
+    eqNote: "Ask both teams to guess the Mean & Median first — then click Reveal Stats or Drop Outlier!"
   };
   renderU3();
 }
@@ -998,10 +1008,13 @@ function buildWheelSVG(counts) {
   sectors.forEach((cIdx, i) => {
     const a1 = (i / total) * Math.PI * 2 - Math.PI / 2;
     const a2 = ((i + 1) / total) * Math.PI * 2 - Math.PI / 2;
+    const mid = (a1 + a2) / 2;
     const x1 = 145 + 138 * Math.cos(a1), y1 = 145 + 138 * Math.sin(a1);
     const x2 = 145 + 138 * Math.cos(a2), y2 = 145 + 138 * Math.sin(a2);
+    const lx = 145 + 95 * Math.cos(mid), ly = 145 + 95 * Math.sin(mid);
     const large = (a2 - a1) > Math.PI ? 1 : 0;
     paths += `<path d="M145,145 L${x1.toFixed(1)},${y1.toFixed(1)} A138,138 0 ${large},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${WHEEL_PAL[cIdx].color}" stroke="#ffffff" stroke-width="3"/>`;
+    paths += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="#fff" font-size="13" font-weight="900" text-anchor="middle" dominant-baseline="central">${i + 1}</text>`;
   });
   return paths;
 }
@@ -1015,37 +1028,48 @@ function renderU3() {
   if (U3.mode === "wheel") {
     const totalSlices = U3.counts.reduce((a, b) => a + b, 0);
     const totalSpins = U3.exp.reduce((a, b) => a + b, 0);
+    const curAngle = U3.spinning ? U3.prevRot : U3.rot;
     body = `
       <div class="wheel-layout">
         <div>
           <div class="wheel-wrap">
             <div class="wheel-ptr">🔻</div>
-            <svg id="prob-svg" viewBox="0 0 290 290" style="transform:rotate(${U3.rot}deg)">
+            <svg id="prob-svg" viewBox="0 0 290 290" style="transform:rotate(${curAngle}deg)">
               ${buildWheelSVG(U3.counts)}
-              <circle cx="145" cy="145" r="22" fill="#fff" stroke="#0f172a" stroke-width="4"/>
+              <circle cx="145" cy="145" r="24" fill="#fff" stroke="#0f172a" stroke-width="4"/>
+              <text x="145" y="146" fill="#0f172a" font-size="11" font-weight="900" text-anchor="middle" dominant-baseline="central">SPIN</text>
             </svg>
           </div>
           <div class="row">
-            <button class="g-btn violet" ${U3.spinning ? "disabled" : ""} onclick="spinWheel()">🎡 SPIN LIVE WHEEL!</button>
+            <button class="g-btn violet" ${U3.spinning ? "disabled" : ""} onclick="spinWheel()">${U3.spinning ? "🌀 Spinning..." : "🎡 SPIN LIVE WHEEL!"}</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="g-btn" onclick="teacherGiveU3(0, 100, 'Probability Guess')">✅ +100 → ${esc(teams[0].name)}</button>
+            <button class="g-btn orange" onclick="teacherGiveU3(1, 100, 'Probability Guess')">✅ +100 → ${esc(teams[1].name)}</button>
           </div>
         </div>
-        <div style="space-y:10px">
-          <p style="font-weight:800;margin-top:0">1) Customize the <b>${totalSlices} Wheel Slices</b>, 2) Pick a colour prediction for <b>${esc(teams[activeTeam].name)}</b> (+100 pts if it lands!), 3) Compare Theoretical vs Experimental %!</p>
+        <div>
+          <p style="font-weight:800;margin-top:0">1) Customize the <b>${totalSlices} Wheel Slices</b>, 2) Let each team guess a colour or fraction, 3) Spin live &amp; award points to the winning team!</p>
           <div style="display:grid;gap:8px">
             ${WHEEL_PAL.map((p, idx) => {
               const theo = totalSlices ? Math.round((U3.counts[idx] / totalSlices) * 100) : 0;
               const expPct = totalSpins ? Math.round((U3.exp[idx] / totalSpins) * 100) : 0;
-              return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-radius:14px;background:#f8fafc;border:2px solid ${U3.betColor === idx ? p.color : "#cbd5e1"}">
-                <button class="p-pill ${U3.betColor === idx ? "primary" : ""}" style="${U3.betColor === idx ? `background:${p.color};border-color:${p.color}` : ""}" onclick="U3.betColor=${idx};renderU3()">🎯 Bet ${p.name}</button>
-                <span style="font-weight:800">Slices: ${U3.counts[idx]}/${totalSlices} (${theo}%)</span>
-                <button class="p-pill" onclick="adjSlice(${idx},-1)">-</button>
-                <button class="p-pill" onclick="adjSlice(${idx},1)">+</button>
-                <span style="margin-left:auto;font-weight:800;color:#475569">Spins: ${U3.exp[idx]} (${expPct}%)</span>
+              const b0 = U3.teamBets[0] === idx;
+              const b1 = U3.teamBets[1] === idx;
+              return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:#f8fafc;border:2px solid ${(b0 || b1) ? p.color : "#cbd5e1"}">
+                <span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${p.color}"></span>
+                <b style="min-width:74px">${p.name}</b>
+                <button class="p-pill ${b0 ? "primary" : ""}" style="padding:4px 9px;font-size:0.8rem;${b0 ? "background:#0284c7;border-color:#0284c7" : ""}" onclick="U3.teamBets[0]=${idx};renderU3()">T1${b0 ? " ✓" : ""}</button>
+                <button class="p-pill ${b1 ? "warm" : ""}" style="padding:4px 9px;font-size:0.8rem" onclick="U3.teamBets[1]=${idx};renderU3()">T2${b1 ? " ✓" : ""}</button>
+                <span style="font-weight:800;font-size:0.88rem">${U3.counts[idx]}/${totalSlices} (${theo}%)</span>
+                <button class="p-pill" style="padding:3px 9px" ${U3.spinning ? "disabled" : ""} onclick="adjSlice(${idx},-1)">-</button>
+                <button class="p-pill" style="padding:3px 9px" ${U3.spinning ? "disabled" : ""} onclick="adjSlice(${idx},1)">+</button>
+                <span style="margin-left:auto;font-weight:800;font-size:0.86rem;color:#475569">Hits: ${U3.exp[idx]} (${expPct}%)</span>
               </div>`;
             }).join("")}
           </div>
           <div class="fb-banner ${U3.lastHit ? (U3.lastHit.won ? "ok" : "warn") : ""}">
-            ${U3.lastHit ? esc(U3.lastHit.msg) : "Notice: More spins bring Experimental Probability closer to Theoretical Probability!"}
+            ${U3.lastHit ? esc(U3.lastHit.msg) : "Teacher Tip: Ask students 'What fraction/percentage chance does Sky Blue have?' before spinning, then award points!"}
           </div>
         </div>
       </div>
@@ -1055,10 +1079,9 @@ function renderU3() {
     const mean = +(arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(1);
     const s = [...arr].sort((a, b) => a - b);
     const median = s[2];
-    const hasOutlier = Math.max(...arr) >= 60;
     body = `
       <div class="c">
-        <p style="font-weight:800;margin:4px 0">Tap <b>Drop Outlier (90)</b> or adjust bars live! Watch what happens to <b>Mean</b> vs <b>Median</b> when one extreme value enters!</p>
+        <p style="font-weight:800;margin:4px 0">Have both teams guess the <b>Mean</b> and <b>Median</b> (before &amp; after dropping a 90-pt Outlier), click <b>Reveal Stats</b> to check, and award points!</p>
       </div>
       <div class="eq-bars">
         ${arr.map((v, i) => `
@@ -1072,25 +1095,45 @@ function renderU3() {
         `).join("")}
       </div>
       <div class="row">
-        <span class="unit-pill" style="font-size:1.05rem;padding:8px 16px">Mean (Average): <b>${mean}</b></span>
-        <span class="unit-pill" style="font-size:1.05rem;padding:8px 16px;background:#dcfce7;color:#14532d">Median (Middle): <b>${median}</b></span>
-        <button class="g-btn orange" onclick="U3.bars[4]=90;Portal.SFX.box();renderU3()">💥 Drop 90-pt Outlier!</button>
-        <button class="g-btn slate" onclick="U3.bars=[12,14,14,16,18];renderU3()">🔄 Reset Bars</button>
+        <span class="unit-pill" style="font-size:1.05rem;padding:8px 16px">Mean (Average): <b>${U3.hideStats ? "🫣 Hidden" : mean}</b></span>
+        <span class="unit-pill" style="font-size:1.05rem;padding:8px 16px;background:#dcfce7;color:#14532d">Median (Middle): <b>${U3.hideStats ? "🫣 Hidden" : median}</b></span>
+        <button class="g-btn violet" onclick="U3.hideStats=!U3.hideStats;Portal.SFX.pop();renderU3()">${U3.hideStats ? "👁️ Reveal Mean & Median!" : "🫣 Hide for New Guess"}</button>
       </div>
-      ${hasOutlier && !U3.eqChallengeSolved ? `
-        <div class="fb-banner warn">
-          Quick Concept Check (+100 pts): Why did Mean jump to <b>${mean}</b> while Median stayed at <b>${median}</b>?
-          <div class="row">
-            <button class="g-btn green" onclick="U3.eqChallengeSolved=true;awardPoints(activeTeam,100,'Median & Outliers');switchTurn();renderU3()">Mean adds every value, so extreme outliers pull it; Median only looks at the middle!</button>
-          </div>
-        </div>
-      ` : `<div class="fb-banner ok">Drop the 90-point Outlier to see why AI engineers check Median alongside Mean!</div>`}
+      <div class="row">
+        <button class="g-btn orange" onclick="U3.bars[4]=90;U3.hideStats=true;U3.eqNote='90-pt Outlier dropped! Ask students: Did Mean jump? Did Median stay steady? Guess & Reveal!';Portal.SFX.box();renderU3()">💥 Drop 90-pt Outlier (Hide Stats)</button>
+        <button class="g-btn slate" onclick="newEqDataset()">🎲 New Random Dataset</button>
+      </div>
+      <div class="fb-banner warn">${esc(U3.eqNote)}</div>
+      <div class="row">
+        <button class="g-btn" onclick="teacherGiveU3(0, 100, 'Mean/Median Guess')">✅ +100 pts → ${esc(teams[0].name)}</button>
+        <button class="g-btn orange" onclick="teacherGiveU3(1, 100, 'Mean/Median Guess')">✅ +100 pts → ${esc(teams[1].name)}</button>
+        <button class="g-btn green" onclick="teacherGiveU3(0, 50, 'Both Guessed');teacherGiveU3(1, 50, 'Both Guessed')">🤝 +50 pts Both Teams</button>
+      </div>
     `;
   }
   stageShell("Math for AI · Probability Wheel & Outlier Lab", "Unit 3 · NCERT Class 9", tabs, body);
 }
 
+function newEqDataset() {
+  const ds = EQ_DATASETS[(Math.random() * EQ_DATASETS.length) | 0];
+  U3.bars = [...ds];
+  U3.baseBars = [...ds];
+  U3.hideStats = true;
+  U3.eqNote = "New dataset loaded! Teams guess Mean & Median before Teacher clicks Reveal!";
+  Portal.SFX.pop();
+  renderU3();
+}
+
+function teacherGiveU3(teamIdx, pts, label) {
+  awardPoints(teamIdx, pts, label, true);
+  if (U3.mode === "eq") {
+    U3.eqNote = `🎉 Awarded +${pts} pts to ${teams[teamIdx].name}!`;
+    renderU3();
+  }
+}
+
 function adjSlice(idx, d) {
+  if (U3.spinning) return;
   const total = U3.counts.reduce((a, b) => a + b, 0);
   if (d < 0 && U3.counts[idx] <= 0) return;
   if (d < 0 && total <= 2) return;
@@ -1103,37 +1146,60 @@ function adjSlice(idx, d) {
 function spinWheel() {
   if (U3.spinning) return;
   U3.spinning = true;
+  U3.prevRot = U3.rot;
+
   const sectors = [];
   U3.counts.forEach((cnt, cIdx) => { for (let i = 0; i < cnt; i++) sectors.push(cIdx); });
   const pickIdx = (Math.random() * sectors.length) | 0;
   const hitColor = sectors[pickIdx];
   const sliceDeg = 360 / sectors.length;
-  // Pointer is at top (0 deg). Sector i covers [i*sliceDeg, (i+1)*sliceDeg] clockwise from top.
   const targetMod = (360 - (pickIdx * sliceDeg + sliceDeg / 2)) % 360;
   const curMod = ((U3.rot % 360) + 360) % 360;
-  const delta = ((targetMod - curMod + 360) % 360) + 1080;
+  const delta = ((targetMod - curMod + 360) % 360) + 1440; // 4 full rotations + exact landing
   U3.rot += delta;
-  Portal.SFX.spin();
+
   renderU3();
 
+  // Trigger CSS transition from prevRot -> rot AFTER DOM paint
+  const startRotate = () => {
+    const svg = $("prob-svg");
+    if (svg) {
+      svg.getBoundingClientRect();
+      svg.style.transform = `rotate(${U3.rot}deg)`;
+    }
+  };
+  if (typeof requestAnimationFrame === "function") {
+    requestAnimationFrame(() => requestAnimationFrame(startRotate));
+  } else {
+    startRotate();
+  }
+
+  let tickCount = 0;
+  const tickIv = setInterval(() => {
+    Portal.SFX.spin();
+    tickCount++;
+    if (tickCount >= 14) clearInterval(tickIv);
+  }, 150);
+
   setTimeout(() => {
+    clearInterval(tickIv);
     U3.spinning = false;
+    U3.prevRot = U3.rot;
     U3.exp[hitColor]++;
-    const won = hitColor === U3.betColor;
-    if (won) {
-      awardPoints(activeTeam, 100, "Probability Prediction", true);
-    } else {
+    const winners = [];
+    if (U3.teamBets[0] === hitColor) { winners.push(0); awardPoints(0, 100, "Wheel Prediction", true); }
+    if (U3.teamBets[1] === hitColor) { winners.push(1); awardPoints(1, 100, "Wheel Prediction", true); }
+    if (!winners.length) {
       Portal.SFX.pop();
-      lastAward = { ok: false, text: `Landed on ${WHEEL_PAL[hitColor].name} — next turn!` };
+      lastAward = { ok: false, text: `Landed on ${WHEEL_PAL[hitColor].name} — teacher can award close guesses!` };
       renderTeams();
     }
     U3.lastHit = {
-      won,
-      msg: won
-        ? `🎉 Landed on ${WHEEL_PAL[hitColor].name}! ${teams[activeTeam].name} predicted right (+100 pts)!`
-        : `Landed on ${WHEEL_PAL[hitColor].name}! Compare your Experimental % with Theoretical %!`
+      won: winners.length > 0,
+      msg: winners.length
+        ? `🎉 Landed on ${WHEEL_PAL[hitColor].name} (#${pickIdx + 1})! +100 pts awarded to ${winners.map(i => teams[i].name).join(" & ")}!`
+        : `🎡 Landed on ${WHEEL_PAL[hitColor].name} (#${pickIdx + 1})! Teacher: check students' fraction/colour guesses & tap Award buttons if earned!`
     };
-    switchTurn();
     renderU3();
   }, 2450);
 }
